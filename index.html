@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sleep Alert Pro | Kalpit Wakade</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-app-pub-7311096843453766" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Poppins:wght@300;400;600&display=swap');
+        
+        :root { --accent: #000000; --bg: #ffffff; --text: #000000; --card: #ffffff; }
+        .dark-mode { --bg: #0f172a; --text: #ffffff; --accent: #38bdf8; --card: #1e293b; }
+        
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; transition: 0.3s; }
+        body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+
+        /* --- 3-DOT MENU --- */
+        #menu-btn { position: fixed; top: 20px; right: 20px; font-size: 24px; cursor: pointer; z-index: 5000; display: none; color: var(--text); }
+        #menu-box { position: fixed; top: 60px; right: 20px; background: #fff; border: 1px solid #000; display: none; flex-direction: column; width: 180px; z-index: 5000; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .menu-item { padding: 12px; font-size: 14px; border-bottom: 1px solid #eee; cursor: pointer; color: #000; text-align: left; }
+
+        /* --- Stylish B&W Login --- */
+        #auth-scr { background: #000; color: #fff; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; position: fixed; width: 100%; z-index: 6000; }
+        .glass-card { background: white; padding: 40px 30px; width: 90%; max-width: 400px; text-align: center; color: black; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .kalpit-brand { font-family: 'Montserrat', sans-serif; font-size: 18px; color: #fff; margin-top: 25px; letter-spacing: 3px; text-transform: uppercase; }
+
+        input { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ddd; outline: none; background: #f9f9f9; color: #333; }
+        .btn { width: 100%; padding: 15px; border: none; background: #000; color: #fff; font-weight: 700; cursor: pointer; margin-top: 10px; text-transform: uppercase; }
+        .link { font-size: 12px; color: #555; cursor: pointer; margin-top: 12px; display: block; text-decoration: underline; }
+
+        /* --- Dashboard --- */
+        #dash-scr { display: none; height: 100vh; flex-direction: column; align-items: center; justify-content: center; }
+        #sys-scr { background: #fff; display: none; height: 100vh; width: 100%; position: fixed; }
+        video { position: absolute; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        #timer-ui { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 120px; font-weight: 900; color: #ff0000; z-index: 1000; text-shadow: 0 0 15px #fff; }
+
+        #banner-ad { position: fixed; bottom: 0; width: 100%; height: 60px; background: #fff; display: flex; justify-content: center; align-items: center; z-index: 1000; border-top: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+    <div id="app-open-ad" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:white; z-index:10000; align-items:center; justify-content:center; flex-direction:column; color: black;">
+        <h2 style="font-weight: 900;">SLEEP ALERT</h2>
+        <p style="margin-top: 10px;">Loading Safety System...</p>
+    </div>
+
+    <i class="fas fa-ellipsis-v" id="menu-btn" onclick="toggleMenu()"></i>
+    <div id="menu-box">
+        <div class="menu-item" onclick="toggleTheme()"><i class="fas fa-adjust"></i> Change Theme</div>
+        <div class="menu-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+        <div class="menu-item" style="color:red;" onclick="deleteAcc()"><i class="fas fa-trash"></i> Delete Account</div>
+    </div>
+
+    <div id="auth-scr">
+        <div class="glass-card" id="login-box">
+            <h1 style="font-weight:900;">SLEEP ALERT</h1>
+            <input type="email" id="lEmail" placeholder="EMAIL ADDRESS">
+            <input type="password" id="lPass" placeholder="PASSWORD">
+            <button class="btn" onclick="handleAuth('login')">LOGIN</button>
+            <span class="link" onclick="showBox('reg')">CREATE NEW ACCOUNT</span>
+            <span class="link" style="color:red;" onclick="showBox('forgot')">FORGOT PASSWORD?</span>
+        </div>
+
+        <div class="glass-card" id="reg-box" style="display:none;">
+            <h2>REGISTER</h2>
+            <input type="text" id="rName" placeholder="FULL NAME">
+            <input type="email" id="rEmail" placeholder="EMAIL ADDRESS">
+            <input type="password" id="rPass" placeholder="SET PASSWORD">
+            <input type="file" id="rFile" accept="image/*" style="border:none; background:none;">
+            <button class="btn" onclick="handleRegister()">CREATE ACCOUNT</button>
+            <span class="link" onclick="showBox('login')">BACK TO LOGIN</span>
+        </div>
+
+        <div class="glass-card" id="forgot-box" style="display:none;">
+            <h2>RECOVER</h2>
+            <input type="email" id="fEmail" placeholder="REGISTERED EMAIL">
+            <button class="btn" onclick="handleAuth('forgot')">GET PASSWORD</button>
+            <span class="link" onclick="showBox('login')">BACK</span>
+        </div>
+
+        <div class="kalpit-brand">MADE BY KALPIT WAKADE</div>
+    </div>
+
+    <div id="dash-scr">
+        <div class="glass-card">
+            <img id="u-img" style="width:80px; height:80px; border-radius:50%; margin-bottom:10px; border:2px solid var(--accent); object-fit:cover;">
+            <h2 id="u-name">WELCOME</h2>
+            <button class="btn" onclick="startMonitoring()">START MONITORING</button>
+            <button class="btn" style="background:#eee; color:#000; margin-top:10px;" onclick="document.getElementById('song-in').click()">🎵 SELECT ALARM</button>
+            <input type="file" id="song-in" accept="audio/*" style="display:none;">
+        </div>
+        <div class="kalpit-brand" style="color:var(--text);">MADE BY KALPIT WAKADE</div>
+    </div>
+
+    <div id="sys-scr">
+        <video id="webcam" playsinline></video>
+        <div id="timer-ui"></div>
+        <button class="btn" style="position:fixed; bottom:80px; width:120px; left:50%; transform:translateX(-50%); background:red; z-index:1000; border-radius:50px;" onclick="location.reload()">STOP</button>
+    </div>
+
+    <div id="banner-ad">
+        <ins class="adsbygoogle" style="display:inline-block;width:320px;height:50px" data-ad-client="ca-app-pub-7311096843453766" data-ad-slot="4973017547"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <audio id="alarm" loop></audio>
+
+    <script>
+        const API = "https://script.google.com/macros/s/AKfycbxz1yR1T3K8__BSYVjomTiPKlJsvDiEy_hY7cjzy86qjT_UR4yI1LlJxtes5G1mGaQgbA/exec";
+        let closedTime = null;
+        const alarm = document.getElementById('alarm');
+
+        window.onload = () => { if(localStorage.getItem('driver_p')) showAppOpenAd(); };
+
+        function showAppOpenAd() {
+            document.getElementById('app-open-ad').style.display = 'flex';
+            setTimeout(() => { document.getElementById('app-open-ad').style.display = 'none'; initDash(); }, 3000);
+        }
+
+        function showBox(box) {
+            ['login-box', 'reg-box', 'forgot-box'].forEach(id => document.getElementById(id).style.display = 'none');
+            document.getElementById(box + '-box').style.display = 'block';
+        }
+
+        async function handleAuth(type) {
+            let email = (type === 'forgot' ? document.getElementById('fEmail').value : document.getElementById('lEmail').value);
+            let url = `${API}?action=${type}&email=${encodeURIComponent(email)}&pass=${encodeURIComponent(document.getElementById('lPass').value)}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data.status === "success") {
+                if (type === 'login') { localStorage.setItem('driver_p', JSON.stringify(data.user)); showAppOpenAd(); }
+                else if (type === 'forgot') { alert("Password: " + data.pass); showBox('login'); }
+            } else alert("Error!");
+        }
+
+        async function handleRegister() {
+            const file = document.getElementById('rFile').files[0];
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = async () => {
+                const payload = { action: "register", name: document.getElementById('rName').value, email: document.getElementById('rEmail').value, pass: document.getElementById('rPass').value, photo: reader.result };
+                await fetch(API, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+                alert("Account Created!"); showBox('login');
+            };
+        }
+
+        function initDash() {
+            const u = JSON.parse(localStorage.getItem('driver_p'));
+            document.getElementById('auth-scr').style.display = 'none';
+            document.getElementById('dash-scr').style.display = 'flex';
+            document.getElementById('menu-btn').style.display = 'block';
+            document.getElementById('u-name').innerText = u.name.toUpperCase();
+            document.getElementById('u-img').src = u.photo || "https://via.placeholder.com/150";
+        }
+
+        function startMonitoring() {
+            document.getElementById('dash-scr').style.display = 'none';
+            document.getElementById('sys-scr').style.display = 'block';
+            alarm.play().then(() => alarm.pause());
+            initAI();
+        }
+
+        function initAI() {
+            const fm = new FaceMesh({locateFile: (f) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${f}`});
+            fm.setOptions({maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.5});
+            fm.onResults(onResults);
+            new Camera(document.getElementById('webcam'), { onFrame: async () => await fm.send({image: document.getElementById('webcam')}), width: 640, height: 480 }).start();
+        }
+
+        function onResults(res) {
+            if(!res.multiFaceLandmarks || !res.multiFaceLandmarks[0]) return;
+            const p = res.multiFaceLandmarks[0];
+            const eyeGap = Math.abs(p[159].y - p[145].y);
+
+            if(eyeGap < 0.012) { // Sensitivity tuned for real closing
+                if(!closedTime) closedTime = new Date().getTime();
+                let diff = (new Date().getTime() - closedTime) / 1000;
+                document.getElementById('timer-ui').innerText = Math.max(0, Math.floor(9 - diff));
+                if(diff >= 8) alarm.play();
+            } else { closedTime = null; alarm.pause(); document.getElementById('timer-ui').innerText = ""; }
+        }
+
+        function toggleMenu() { const m = document.getElementById('menu-box'); m.style.display = m.style.display === 'flex' ? 'none' : 'flex'; }
+        function toggleTheme() { document.body.classList.toggle('dark-mode'); toggleMenu(); }
+        function logout() { localStorage.clear(); location.reload(); }
+        document.getElementById('song-in').onchange = (e) => { alarm.src = URL.createObjectURL(e.target.files[0]); };
+    </script>
+</body>
+</html>
